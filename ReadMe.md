@@ -1,10 +1,15 @@
-# promptkit
+<h1 align="center">promptkit</h1>
 
-**Configure your stack. Describe your project. Get a phased AI development plan.**
+<p align="center"><strong>Configure your stack. Describe your project. Get a phased AI development plan.</strong></p>
 
----
 
 promptkit is a single-file interactive tool that generates a ready-to-paste mega prompt for any AI chat (Claude, ChatGPT, Cursor, etc). You configure your tech stack, design preferences, and project description — it outputs a structured prompt that tells the AI to create a complete `PHASES.md` development roadmap with copy-paste prompts for every phase.
+
+<div align="center">
+  <h3>Prompt Kit UI Preview</h3>
+  <p>Full-page screenshot of the promptkit interface.</p>
+  <img src="./prompt-kit.png" alt="Promptkit full page UI screenshot" width="100%" />
+</div>
 
 ### What it solves
 
