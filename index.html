@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>promptkit — AI Project Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --surface-2: #F5F4F0;
+    --surface-3: #EDECEA;
+    --border: #E2E0DA;
+    --border-hover: #D0CEC6;
+    --text: #1A1917;
+    --text-2: #3D3C37;
+    --text-muted: #7A786F;
+    --text-dim: #A8A69E;
+    --accent: #2D5BE3;
+    --accent-light: #EEF2FD;
+    --accent-hover: #2450CC;
+    --teal: #0D9488;
+    --teal-light: #ECFDF5;
+    --amber: #B45309;
+    --amber-light: #FFF8EB;
+    --rose: #BE123C;
+    --rose-light: #FFF1F3;
+    --violet: #7C3AED;
+    --violet-light: #F5F0FF;
+    --slate: #475569;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 22px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 2px 8px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.03);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,0.08);
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Figtree', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Menlo', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: white;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ─── Hero ─── */
+  .hero {
+    position: relative;
+    padding: 4.5rem 2rem 3.5rem;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 25% 20%, rgba(45,91,227,0.06) 0%, transparent 55%),
+      radial-gradient(ellipse at 75% 60%, rgba(13,148,136,0.05) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 100%, rgba(180,83,9,0.03) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .hero-logo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--teal) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark svg {
+    width: 18px;
+    height: 18px;
+    color: white;
+  }
+
+  .logo-text {
+    font-family: var(--font-body);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .logo-text span {
+    color: var(--accent);
+  }
+
+  .hero h1 {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5.5vw, 3.8rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 1rem;
+    letter-spacing: -0.01em;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero > p {
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto;
+    font-size: 1.02rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* ─── Container ─── */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 1.5rem 5rem;
+  }
+
+  /* ─── Sections ─── */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+  }
+
+  .section:hover {
+    box-shadow: var(--shadow);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1.1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .section-head h2 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .section-head .sub {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  .section-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  /* ─── Chip Groups ─── */
+  .group-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    margin-bottom: 0.45rem;
+  }
+
+  .group-label .note {
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text-dim);
+    margin-left: 4px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1.15rem;
+  }
+
+  .chip {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.18s;
+    user-select: none;
+  }
+
+  .chip:hover {
+    border-color: var(--border-hover);
+    background: var(--surface-2);
+  }
+
+  .chip.on {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .chip.on-teal {
+    border-color: var(--teal);
+    background: var(--teal-light);
+    color: var(--teal);
+    font-weight: 600;
+  }
+
+  .chip.on-amber {
+    border-color: var(--amber);
+    background: var(--amber-light);
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  .chip.on-violet {
+    border-color: var(--violet);
+    background: var(--violet-light);
+    color: var(--violet);
+    font-weight: 600;
+  }
+
+  /* ─── Custom Input ─── */
+  .add-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.15rem;
+  }
+
+  .add-row input {
+    flex: 1;
+    padding: 7px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .add-row input:focus { border-color: var(--accent); }
+  .add-row input::placeholder { color: var(--text-dim); }
+
+  .btn-sm {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-sm:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  /* ─── Textarea ─── */
+  .textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--text);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(45,91,227,0.08);
+  }
+
+  .textarea::placeholder { color: var(--text-dim); }
+
+  .hint-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .hint-row svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  /* ─── Toggles ─── */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--surface-3);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-info h4 {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .toggle-info p {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+
+  .switch {
+    width: 40px;
+    height: 22px;
+    border-radius: 11px;
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 2.5px;
+    left: 2.5px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    transition: all 0.2s;
+  }
+
+  .switch.on {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
+
+  .switch.on::after {
+    transform: translateX(18px);
+    background: var(--accent);
+  }
+
+  /* ─── Generate ─── */
+  .gen-wrap {
+    margin-top: 2rem;
+    text-align: center;
+  }
+
+  .btn-gen {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 38px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, #1e40af 0%, #0d9488 100%);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: -0.01em;
+    box-shadow: 0 4px 15px rgba(30,64,175,0.25);
+  }
+
+  .btn-gen svg { width: 18px; height: 18px; }
+
+  .btn-gen:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(30,64,175,0.35);
+  }
+
+  .btn-gen:active { transform: translateY(0); }
+
+  /* ─── Output ─── */
+  .output {
+    display: none;
+    margin-top: 3rem;
+    animation: slideUp 0.4s ease-out;
+  }
+
+  .output.show { display: block; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .output-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .output-top h2 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+  }
+
+  .btn-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--teal);
+    background: var(--teal-light);
+    color: var(--teal);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-copy svg { width: 14px; height: 14px; }
+
+  .btn-copy:hover { background: rgba(13,148,136,0.12); }
+
+  .btn-copy.done {
+    background: var(--teal);
+    color: white;
+    border-color: var(--teal);
+  }
+
+  .output-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .output-tabs {
+    display: flex;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .output-tab {
+    padding: 10px 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .output-tab:hover { color: var(--text-muted); }
+
+  .output-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .output-pane {
+    padding: 1.5rem;
+    max-height: 550px;
+    overflow-y: auto;
+  }
+
+  .output-pane pre {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.9;
+    color: var(--text-2);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .preview h3 {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 1.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .preview h3:first-child { margin-top: 0; }
+
+  .preview p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .preview ul {
+    margin: 0.3rem 0 0.8rem 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  .preview li { margin-bottom: 3px; }
+
+  .preview code {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--teal);
+  }
+
+  .preview .pcard {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    font-size: 0.84rem;
+  }
+  .pcard.g { border-left-color: var(--teal); }
+  .pcard.o { border-left-color: var(--amber); }
+  .pcard.v { border-left-color: var(--violet); }
+
+  .pcard strong { color: var(--text-2); }
+
+  /* ─── Footer ─── */
+  .footer {
+    text-align: center;
+    padding: 2rem 1.5rem 3rem;
+    color: var(--text-dim);
+    font-size: 0.78rem;
+  }
+
+  .footer .ft-logo {
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .footer .ft-logo span { color: var(--accent); }
+
+  .creator-link {
+    margin: 1.1rem auto 0;
+    width: fit-content;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.03);
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .creator-link:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .creator-avatar {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    object-fit: cover;
+    border: 2px solid rgb(45, 91, 227);
+  }
+
+  .creator-status {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    border: 2px solid var(--bg);
+    background: #10b981;
+  }
+
+  .creator-meta {
+    text-align: left;
+    line-height: 1.2;
+  }
+
+  .creator-meta small {
+    display: block;
+    font-size: 0.58rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+  }
+
+  .creator-meta strong {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--text-2);
+    transition: color 0.2s ease;
+  }
+
+  .creator-link:hover .creator-meta strong {
+    color: var(--accent);
+  }
+
+  .creator-ext {
+    width: 15px;
+    height: 15px;
+    color: var(--text-muted);
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .creator-link:hover .creator-ext {
+    transform: translateX(1px);
+    color: var(--text);
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 640px) {
+    .hero { padding: 3rem 1.25rem 2.5rem; }
+    .container { padding: 0 1rem 4rem; }
+    .section-body { padding: 1rem 1.15rem 1.15rem; }
+    .section-head { padding: 0.9rem 1.15rem; }
+    .btn-gen { width: 100%; justify-content: center; }
+    .output-top { flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════ HERO ═══════ -->
+<div class="hero">
+  <div class="hero-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+    </div>
+    <div class="logo-text">prompt<span>kit</span></div>
+  </div>
+  <h1>Configure. Generate.<br><em>Build faster.</em></h1>
+  <p>Select your stack, describe your project, and get a phase-by-phase development plan with ready-to-paste AI prompts.</p>
+</div>
+
+<div class="container">
+
+  <!-- ═══ 1. STACK ═══ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num" style="background:var(--accent-light);color:var(--accent);">01</div>
+      <h2>Tech Stack</h2>
+      <span class="sub">Click to select</span>
+    </div>
+    <div class="section-body">
+
+      <div class="group-label">Framework</div>
+      <div class="chips">
+        <div class="chip on" data-g="framework" data-v="Vite + React">Vite + React</div>
+        <div class="chip" data-g="framework" data-v="Next.js (App Router)">Next.js (App Router)</div>
+        <div class="chip" data-g="framework" data-v="Next.js (Pages Router)">Next.js (Pages)</div>
+        <div class="chip" data-g="framework" data-v="Remix">Remix</div>
+        <div class="chip" data-g="framework" data-v="Astro">Astro</div>
+        <div class="chip" data-g="framework" data-v="Nuxt 3 (Vue)">Nuxt 3</div>
+      </div>
+
+      <div class="group-label">Language</div>
+      <div class="chips">
+        <div class="chip on" data-g="language" data-v="TypeScript (strict)">TypeScript (strict)</div>
+        <div class="chip" data-g="language" data-v="TypeScript">TypeScript</div>
+        <div class="chip" data-g="language" data-v="JavaScript">JavaScript</div>
+      </div>
+
+      <div class="group-label">Styling</div>
+      <div class="chips">
+        <div class="chip on" data-g="styling" data-v="Tailwind CSS">Tailwind CSS</div>
+        <div class="chip" data-g="styling" data-v="CSS Modules">CSS Modules</div>
+        <div class="chip" data-g="styling" data-v="Styled Components">Styled Comp.</div>
+        <div class="chip" data-g="styling" data-v="Sass/SCSS">Sass / SCSS</div>
+      </div>
+
+      <div class="group-label">UI Library <span class="note">(multi-select)</span></div>
+      <div class="chips">
+        <div class="chip" data-g="ui" data-v="shadcn/ui" data-m="1">shadcn/ui</div>
+        <div class="chip" data-g="ui" data-v="Radix UI" data-m="1">Radix UI</div>
+        <div class="chip" data-g="ui" data-v="Headless UI" data-m="1">Headless UI</div>
+        <div class="chip" data-g="ui" data-v="Material UI" data-m="1">Material UI</div>
+        <div class="chip" data-g="ui" data-v="Ant Design" data-m="1">Ant Design</div>
+        <div class="chip" data-g="ui" data-v="Framer Motion" data-m="1">Framer Motion</div>
+      </div>
+
+      <div class="group-label">Backend / BaaS</div>
+      <div class="chips">
+        <div class="chip on" data-g="backend" data-v="Convex">Convex</div>
+        <div class="chip" data-g="backend" data-v="Fastify">Fastify</div>
+        <div class="chip" data-g="backend" data-v="Express">Express</div>
+        <div class="chip" data-g="backend" data-v="Hono">Hono</div>
+        <div class="chip" data-g="backend" data-v="tRPC">tRPC</div>
+        <div class="chip" data-g="backend" data-v="Supabase">Supabase</div>
+        <div class="chip" data-g="backend" data-v="Firebase">Firebase</div>
+        <div class="chip" data-g="backend" data-v="Prisma + PostgreSQL">Prisma + PG</div>
+        <div class="chip" data-g="backend" data-v="Drizzle + PostgreSQL">Drizzle + PG</div>
+      </div>
+
+      <div class="group-label">Extras <span class="note">(multi-select)</span></div>
+      <div class="chips">
+        <div class="chip" data-g="extras" data-v="Redis" data-m="1">Redis</div>
+        <div class="chip" data-g="extras" data-v="Clerk Auth" data-m="1">Clerk Auth</div>
+        <div class="chip" data-g="extras" data-v="Auth.js" data-m="1">Auth.js</div>
+        <div class="chip" data-g="extras" data-v="Stripe" data-m="1">Stripe</div>
+        <div class="chip" data-g="extras" data-v="Resend" data-m="1">Resend</div>
+        <div class="chip" data-g="extras" data-v="Uploadthing" data-m="1">Uploadthing</div>
+        <div class="chip" data-g="extras" data-v="Zustand" data-m="1">Zustand</div>
+        <div class="chip" data-g="extras" data-v="TanStack Query" data-m="1">TanStack Query</div>
+        <div class="chip" data-g="extras" data-v="React Hook Form + Zod" data-m="1">RHF + Zod</div>
+        <div class="chip" data-g="extras" data-v="Docker" data-m="1">Docker</div>
+      </div>
+
+      <div class="add-row">
+        <input type="text" id="customIn" placeholder="Add custom (e.g. Socket.io, Turborepo)">
+        <button class="btn-sm" onclick="addCustom()">Add</button>
+      </div>
+      <div class="chips" id="customChips"></div>
+
+    </div>
+  </div>
+
+  <!-- ═══ 2. DESIGN PREFERENCES ═══ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num" style="background:var(--violet-light);color:var(--violet);">02</div>
+      <h2>Design Preferences</h2>
+    </div>
+    <div class="section-body">
+
+      <div class="group-label">Icon Library</div>
+      <div class="chips">
+        <div class="chip on" data-g="icons" data-v="Lucide Icons">Lucide</div>
+        <div class="chip" data-g="icons" data-v="Phosphor Icons">Phosphor</div>
+        <div class="chip" data-g="icons" data-v="Heroicons">Heroicons</div>
+        <div class="chip" data-g="icons" data-v="Tabler Icons">Tabler</div>
+        <div class="chip" data-g="icons" data-v="Iconoir">Iconoir</div>
+        <div class="chip" data-g="icons" data-v="Remix Icons">Remix Icons</div>
+      </div>
+
+      <div class="group-label">Typography Style</div>
+      <div class="chips">
+        <div class="chip on" data-g="fontStyle" data-v="Clean & Minimal — geometric sans-serif, tight tracking, modern feel">Clean & Minimal</div>
+        <div class="chip" data-g="fontStyle" data-v="Premium & Editorial — serif headings paired with refined sans-serif body, luxury feel">Premium & Editorial</div>
+        <div class="chip" data-g="fontStyle" data-v="Casual & Friendly — rounded sans-serif, relaxed spacing, approachable">Casual & Friendly</div>
+        <div class="chip" data-g="fontStyle" data-v="Technical & Monospace — monospace accents, developer-oriented, utilitarian">Technical & Mono</div>
+        <div class="chip" data-g="fontStyle" data-v="Bold & Expressive — heavy weights, large type, high contrast, impactful">Bold & Expressive</div>
+      </div>
+
+      <div style="margin-top:0.45rem;">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Design Template (Phase 2)</h4>
+            <p>If enabled, inject a dedicated UI styling phase from design/template.html</p>
+          </div>
+          <div class="switch" data-t="designTemplate" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ 3. DESCRIPTION ═══ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num" style="background:var(--teal-light);color:var(--teal);">03</div>
+      <h2>Project Description</h2>
+      <span class="sub">Be detailed</span>
+    </div>
+    <div class="section-body">
+      <textarea class="textarea" id="desc" placeholder="Describe your project in detail...
+
+Example: A project management SaaS where teams can create projects, assign tasks with deadlines, track progress via Kanban, get real-time notifications. Needs role-based access (admin, manager, member), team invitations, dashboard with analytics, settings page.
+
+You can also paste from a PRD or requirements doc."></textarea>
+      <div class="hint-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        More detail means better phase breakdowns and more accurate prompts.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ 4. OPTIONS ═══ -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-num" style="background:var(--amber-light);color:var(--amber);">04</div>
+      <h2>Options</h2>
+    </div>
+    <div class="section-body">
+
+      <div class="group-label">Project Type</div>
+      <div class="chips">
+        <div class="chip on" data-g="type" data-v="SaaS / Web App">SaaS / Web App</div>
+        <div class="chip" data-g="type" data-v="Dashboard / Admin Panel">Dashboard</div>
+        <div class="chip" data-g="type" data-v="Landing Page / Marketing Site">Landing Page</div>
+        <div class="chip" data-g="type" data-v="E-commerce">E-commerce</div>
+        <div class="chip" data-g="type" data-v="Portfolio / Blog">Portfolio / Blog</div>
+        <div class="chip" data-g="type" data-v="Internal Tool">Internal Tool</div>
+      </div>
+
+      <div class="group-label">AI Tools Available <span class="note">(multi-select)</span></div>
+      <div class="chips">
+        <div class="chip on" data-g="tools" data-v="Claude Code" data-m="1">Claude Code</div>
+        <div class="chip on" data-g="tools" data-v="Cursor" data-m="1">Cursor</div>
+        <div class="chip on" data-g="tools" data-v="GitHub Copilot" data-m="1">Copilot</div>
+        <div class="chip" data-g="tools" data-v="Claude Chat" data-m="1">Claude Chat</div>
+      </div>
+
+      <div style="margin-top:0.75rem;">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>CLAUDE.md + .cursorrules</h4>
+            <p>Create in Phase 0, update every phase</p>
+          </div>
+          <div class="switch on" data-t="rules" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>MCP Server Recommendations</h4>
+            <p>Suggest relevant MCP servers for your stack</p>
+          </div>
+          <div class="switch on" data-t="mcp" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Testing Per Phase</h4>
+            <p>Vitest, Testing Library, Playwright prompts</p>
+          </div>
+          <div class="switch on" data-t="test" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>PWA Support</h4>
+            <p>Service worker, manifest, offline-ready setup</p>
+          </div>
+          <div class="switch" data-t="pwa" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <h4>Deployment Setup</h4>
+            <p>Vercel / Netlify / Docker + CI/CD in final phase</p>
+          </div>
+          <div class="switch on" data-t="deploy" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ GENERATE ═══ -->
+  <div class="gen-wrap">
+    <button class="btn-gen" onclick="generate()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Generate Prompt
+    </button>
+  </div>
+
+  <!-- ═══ OUTPUT ═══ -->
+  <div class="output" id="out">
+    <div class="output-top">
+      <h2>Your Prompt</h2>
+      <button class="btn-copy" id="cpBtn" onclick="copyIt()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy to Clipboard
+      </button>
+    </div>
+
+    <div class="output-card">
+      <div class="output-tabs">
+        <div class="output-tab active" onclick="swTab('raw',this)">Raw Text</div>
+        <div class="output-tab" onclick="swTab('prev',this)">Preview</div>
+      </div>
+      <div class="output-pane" id="paneRaw"><pre id="rawOut"></pre></div>
+      <div class="output-pane" id="panePrev" style="display:none"><div class="preview" id="prevOut"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="ft-logo">prompt<span>kit</span></div>
+  <p>Open before every project. Configure once, build with clarity.</p>
+  <a class="creator-link" href="https://github.com/ZubairBinShaukat" target="_blank" rel="noopener noreferrer">
+    <div style="position:relative;">
+      <img class="creator-avatar" src="https://avatars.githubusercontent.com/u/145450776?v=4" alt="Zubair Bin Shaukat">
+      <span class="creator-status"></span>
+    </div>
+    <div class="creator-meta">
+      <small>Built by</small>
+      <strong>Zubair Bin Shaukat</strong>
+    </div>
+    <svg class="creator-ext" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+    </svg>
+  </a>
+</div>
+
+<script>
+const S = {
+  framework:'Vite + React', language:'TypeScript (strict)', styling:'Tailwind CSS',
+  ui:[], backend:'Convex', extras:[], custom:[], icons:'Lucide Icons',
+  fontStyle:'Clean & Minimal — geometric sans-serif, tight tracking, modern feel',
+  type:'SaaS / Web App', tools:['Claude Code','Cursor','GitHub Copilot']
+};
+
+document.querySelectorAll('.chip[data-g]').forEach(c => {
+  c.addEventListener('click', () => {
+    const g = c.dataset.g, v = c.dataset.v, multi = c.dataset.m === '1';
+    if (multi) {
+      c.classList.toggle('on');
+      if (!S[g]) S[g] = [];
+      if (c.classList.contains('on')) { if (!S[g].includes(v)) S[g].push(v); }
+      else S[g] = S[g].filter(x => x !== v);
+    } else {
+      document.querySelectorAll(`.chip[data-g="${g}"]`).forEach(x => x.classList.remove('on'));
+      c.classList.add('on');
+      S[g] = v;
+    }
+  });
+});
+
+function addCustom() {
+  const i = document.getElementById('customIn'), v = i.value.trim();
+  if (!v) return;
+  S.custom.push(v);
+  const d = document.createElement('div');
+  d.className = 'chip on-violet';
+  d.innerHTML = `${v} <span style="margin-left:5px;cursor:pointer;opacity:0.5;" onclick="rmCustom(this,'${v}')">&times;</span>`;
+  document.getElementById('customChips').appendChild(d);
+  i.value = '';
+}
+
+function rmCustom(el, v) { S.custom = S.custom.filter(x => x !== v); el.parentElement.remove(); }
+document.getElementById('customIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } });
+
+function swTab(t, el) {
+  document.querySelectorAll('.output-tab').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('paneRaw').style.display = t === 'raw' ? 'block' : 'none';
+  document.getElementById('panePrev').style.display = t === 'prev' ? 'block' : 'none';
+}
+
+function copyIt() {
+  navigator.clipboard.writeText(document.getElementById('rawOut').textContent).then(() => {
+    const b = document.getElementById('cpBtn');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied';
+    b.classList.add('done');
+    setTimeout(() => {
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy to Clipboard';
+      b.classList.remove('done');
+    }, 2000);
+  });
+}
+
+function generate() {
+  const desc = document.getElementById('desc').value.trim();
+  const rules = document.querySelector('[data-t="rules"]').classList.contains('on');
+  const mcp = document.querySelector('[data-t="mcp"]').classList.contains('on');
+  const test = document.querySelector('[data-t="test"]').classList.contains('on');
+  const pwa = document.querySelector('[data-t="pwa"]').classList.contains('on');
+  const deploy = document.querySelector('[data-t="deploy"]').classList.contains('on');
+  const designTemplate = document.querySelector('[data-t="designTemplate"]').classList.contains('on');
+
+  const tech = [S.framework, S.language, S.styling, ...(S.ui||[]), S.backend, ...(S.extras||[]), ...S.custom].filter(Boolean);
+  const tools = S.tools || [];
+
+  let p = `You are a senior full-stack developer. Create a phased development plan as a single PHASES.md file for my project.
+
+## PROJECT
+
+**Type:** ${S.type}
+**Stack:** ${tech.join(', ')}
+**Icons:** ${S.icons} — use this library everywhere, NO emojis anywhere in the codebase or docs
+**Typography:** ${S.fontStyle}
+**AI Tools:** ${tools.join(', ')}
+
+**Description:**
+${desc || '[Paste your project description or attach a document. Include features, pages, user roles, integrations.]'}
+
+## RULES FOR THE PLAN
+
+- Output a single Markdown file: PHASES.md
+- Add a Table of Contents at the top
+- Add a Stack Summary section listing each technology and its role
+- Break the project into phases ordered by dependency
+- Each phase should be completable in 1–3 hours with AI help
+- NO emojis anywhere — use icon names from ${S.icons} when referencing icons (e.g. "ArrowRight icon" not "->")
+
+## PHASE STRUCTURE
+
+### Phase 0 — Setup & Configuration (always first)
+
+1. Init project with the stack above
+2. Configure tooling: linter (Biome or ESLint), formatter, TypeScript, path aliases
+3. Set up folder structure: /components, /pages (or /app), /hooks, /lib, /types, /styles
+4. Install ${S.icons} and configure as the sole icon source`;
+
+  if (rules) {
+    p += `
+5. **Create CLAUDE.md** in project root:
+   - Project overview, full stack with versions
+   - Coding conventions, naming patterns, file structure rules
+   - Component patterns, state management approach, error handling
+   - Which AI tool to use for which task type
+   - Common dev commands
+6. **Create .cursorrules** in project root:
+   - Same conventions formatted for Cursor
+   - Preferred libs, styling rules, component structure
+   - Enforce: "${S.icons} only, no emojis, ${S.fontStyle.split('—')[0].trim()} typography"`;
+  }
+
+  if (mcp) {
+    p += `
+${rules ? '7' : '5'}. **List recommended MCP servers** for this stack with name, purpose, and install command`;
+  }
+
+  if (pwa) {
+    p += `
+${rules && mcp ? '8' : rules || mcp ? (rules ? '7' : '6') : '5'}. **PWA Setup:**`;
+    if (S.framework.includes('Next')) {
+      p += `
+   - Install and configure next-pwa
+   - Create manifest.json with app name, theme color, icons
+   - Configure service worker for offline caching strategy
+   - Add meta tags for PWA in layout`;
+    } else if (S.framework.includes('Vite')) {
+      p += `
+   - Install vite-plugin-pwa
+   - Configure manifest in vite.config with app name, theme, icons
+   - Set up Workbox caching strategy (StaleWhileRevalidate for assets, NetworkFirst for API)
+   - Add service worker registration`;
+    } else {
+      p += `
+   - Create manifest.json, service worker with caching strategy
+   - Register SW in entry point, add PWA meta tags`;
+    }
+  }
+
+  p += `
+
+### Phase 1–N — Feature Phases
+
+For EACH phase include:
+
+**a) Goal** — one-line summary
+**b) Files** — list every file to create/modify with paths
+**c) AI Assignment** — for each deliverable specify:
+  - Claude Code: scaffolding, multi-file changes, backend, terminal tasks
+  - Cursor Composer: UI components, visual iteration, responsive work
+  - Copilot / Cursor Tab: boilerplate, repetitive patterns
+  - Claude Chat: architecture, complex debugging, planning
+**d) Prompts** — ready-to-paste prompt per AI tool (specific file paths, exact requirements, must mention loading/error/empty states and mobile-first responsive)
+**e) Edge Cases** — common gotchas for this feature type`;
+
+  if (rules) {
+    p += `
+**f) Config Updates** — what to append to CLAUDE.md and .cursorrules:
+  - New patterns, components, hooks introduced
+  - Updated conventions, new commands
+  - These files must grow smarter every phase`;
+  }
+
+  if (test) {
+    p += `
+**${rules ? 'g' : 'f'}) Tests** — what to test manually, which unit/integration tests to write, paste-ready test prompt for Claude Code`;
+  }
+
+  if (designTemplate) {
+    p += `
+
+### Phase 2 — UI Styling from Template (required)
+
+Add a dedicated Phase 2 focused only on visual UI implementation based on \`design/template.html\`:
+- Read \`design/template.html\` and extract the style system (typography scale, font pairing, spacing rhythm, border radius, shadow depth, color accents, button/input/card styles, and interaction states)
+- Translate that style language into reusable tokens and shared components
+- Apply the same UI style consistently across all screens (including responsive behavior)
+- Include explicit instructions to match the template's look-and-feel while keeping the existing product content/structure
+- Include implementation prompts for Cursor/Claude Code that reference \`design/template.html\` directly`;
+  }
+
+  p += `
+
+### Final Phase — Polish & Ship
+
+1. Responsiveness audit: 320px, 375px, 768px, 1024px, 1440px
+2. Accessibility: keyboard nav, ARIA labels, focus management, contrast
+3. Performance: bundle analysis, lazy loading, image optimization
+4. Remove console.logs, unused imports, dead code`;
+
+  if (pwa) {
+    p += `
+5. PWA audit: Lighthouse PWA score, offline behavior test, install prompt`;
+  }
+
+  if (deploy) {
+    p += `
+${pwa ? '6' : '5'}. Deployment config and environment variable documentation`;
+  }
+
+  if (rules) {
+    p += `
+${deploy ? (pwa ? '7' : '6') : (pwa ? '6' : '5')}. Final CLAUDE.md + .cursorrules update as complete project docs`;
+  }
+
+  p += `
+
+End the file with a **Quick Reference** section:
+- All file paths created across phases
+- Decision matrix: "Need X? Use Y tool"
+- Key dev commands for the stack
+
+Generate the complete PHASES.md now.`;
+
+  document.getElementById('rawOut').textContent = p;
+  document.getElementById('prevOut').innerHTML = buildPrev(tech, tools, desc, rules, mcp, test, pwa, deploy, designTemplate);
+  document.getElementById('out').classList.add('show');
+  document.getElementById('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildPrev(tech, tools, desc, rules, mcp, test, pwa, deploy, designTemplate) {
+  let h = '<h3>Prompt Summary</h3>';
+  h += `<div class="pcard"><strong>Stack:</strong> ${tech.join(' / ')}<br>`;
+  h += `<strong>Icons:</strong> ${S.icons} &middot; <strong>Font style:</strong> ${S.fontStyle.split('—')[0].trim()}<br>`;
+  h += `<strong>Tools:</strong> ${tools.join(' / ')}<br>`;
+  h += `<strong>Type:</strong> ${S.type}</div>`;
+
+  h += '<h3>What the AI will generate</h3>';
+  h += '<p>A complete <code>PHASES.md</code> file containing:</p>';
+
+  h += '<div class="pcard g"><strong>Phase 0 — Setup</strong>';
+  h += '<ul><li>Project init with your full stack</li>';
+  h += `<li>${S.icons} configured as sole icon source</li>`;
+  if (rules) h += '<li>CLAUDE.md + .cursorrules created</li>';
+  if (mcp) h += '<li>MCP server recommendations</li>';
+  if (pwa) h += '<li>PWA manifest + service worker setup</li>';
+  h += '</ul></div>';
+
+  h += '<div class="pcard"><strong>Phase 1–N — Features</strong>';
+  h += '<ul><li>1–3 hour phases, dependency-ordered</li>';
+  h += '<li>AI tool assignment per deliverable</li>';
+  h += '<li>Copy-paste prompts for each tool</li>';
+  h += '<li>Edge cases and gotchas</li>';
+  if (designTemplate) h += '<li>Dedicated Phase 2 for template-driven UI styling</li>';
+  if (rules) h += '<li>CLAUDE.md + .cursorrules updated each phase</li>';
+  if (test) h += '<li>Testing instructions per phase</li>';
+  h += '</ul></div>';
+
+  h += '<div class="pcard v"><strong>Final Phase — Polish & Ship</strong>';
+  h += '<ul><li>Responsiveness + accessibility audit</li>';
+  h += '<li>Performance optimization</li>';
+  if (pwa) h += '<li>PWA Lighthouse audit</li>';
+  if (deploy) h += '<li>Deployment + CI/CD setup</li>';
+  h += '</ul></div>';
+
+  h += '<h3>Toggles Active</h3><ul>';
+  if (rules) h += '<li>CLAUDE.md + .cursorrules (living docs)</li>';
+  if (mcp) h += '<li>MCP server recommendations</li>';
+  if (test) h += '<li>Testing per phase</li>';
+  if (pwa) h += '<li>PWA support</li>';
+  if (deploy) h += '<li>Deployment setup</li>';
+  if (designTemplate) h += '<li>Design template Phase 2 from design/template.html</li>';
+  h += '</ul>';
+  return h;
+}
+</script>
+
+</body>
+</html>
